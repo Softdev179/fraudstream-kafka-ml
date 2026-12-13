@@ -1,0 +1,78 @@
+{
+  "validation": {
+    "pr_auc": 0.9048,
+    "roc_auc": 0.9938,
+    "transactions": 81881,
+    "frauds": 450,
+    "review": {
+      "threshold": 0.6262,
+      "flagged": 782,
+      "precision": 0.5243,
+      "recall": 0.9111
+    },
+    "block": {
+      "threshold": 0.9715,
+      "flagged": 389,
+      "precision": 0.9512,
+      "recall": 0.8222
+    },
+    "money": {
+      "fraud_amount_inr": 2417662,
+      "caught_amount_inr": 2286863,
+      "review_cost_inr": 117300,
+      "net_saving_inr": 2169563,
+      "amount_recall": 0.9459
+    }
+  },
+  "test": {
+    "pr_auc": 0.8426,
+    "roc_auc": 0.9927,
+    "transactions": 102415,
+    "frauds": 459,
+    "review": {
+      "threshold": 0.6262,
+      "flagged": 816,
+      "precision": 0.4779,
+      "recall": 0.8497
+    },
+    "block": {
+      "threshold": 0.9715,
+      "flagged": 363,
+      "precision": 0.9339,
+      "recall": 0.7386
+    },
+    "money": {
+      "fraud_amount_inr": 3459733,
+      "caught_amount_inr": 3091419,
+      "review_cost_inr": 122400,
+      "net_saving_inr": 2969019,
+      "amount_recall": 0.8935
+    },
+    "rules_baseline": {
+      "flagged": 752,
+      "precision": 0.3085,
+      "recall": 0.5054
+    }
+  },
+  "trees": 205,
+  "scale_pos_weight": 202.47,
+  "feature_importance": {
+    "mcc_risk": 0.5505,
+    "amount_to_avg": 0.0979,
+    "is_online": 0.072,
+    "is_new_merchant": 0.0556,
+    "amount": 0.0404,
+    "secs_since_last": 0.0324,
+    "distinct_merchants_1h": 0.0316,
+    "hour_of_day": 0.0279,
+    "amount_sum_1h": 0.0264,
+    "prior_txn_count": 0.0248,
+    "is_new_device": 0.02,
+    "is_foreign": 0.0109,
+    "log_amount": 0.0041,
+    "txn_count_1h": 0.0035,
+    "is_night": 0.0012,
+    "txn_count_5m": 0.0007
+  },
+  "onnx_max_abs_diff_vs_xgboost": 8.940696716308594e-08
+}

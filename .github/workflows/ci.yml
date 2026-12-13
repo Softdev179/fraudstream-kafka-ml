@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ml:
+    name: Python model pipeline
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - name: Train and evaluate
+        run: python -m fraudml.train --out artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-artifacts
+          path: |
+            ml/artifacts/metrics.json
+            ml/artifacts/model_meta.json
+            ml/artifacts/fraud_model.onnx
+
+  scoring-service:
+    name: Java scoring service
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scoring-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test (feature parity, model parity, embedded Kafka)
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surefire-reports
+          path: scoring-service/target/surefire-reports

@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fraud-scoring-service
+  jackson:
+    property-naming-strategy: SNAKE_CASE   # JSON uses card_id, home_country, ...
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: fraud-scoring
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+
+fraud:
+  model-path: ${FRAUD_MODEL_PATH:classpath:model/fraud_model.onnx}
+  meta-path: ${FRAUD_META_PATH:classpath:model/model_meta.json}
+  partitions: 6
+  consumer-concurrency: 3
+  topics:
+    transactions: transactions
+    scores: fraud-scores
+    alerts: fraud-alerts
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+ml/artifacts/
+ml/data/
+
+# Java
+scoring-service/target/
+*.class
+.idea/
+*.iml
+.vscode/
+.DS_Store

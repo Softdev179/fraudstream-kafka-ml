@@ -1,0 +1,28 @@
+{
+  "model_version": "20261213-114613",
+  "features": [
+    "amount",
+    "log_amount",
+    "hour_of_day",
+    "is_night",
+    "is_foreign",
+    "is_online",
+    "mcc_risk",
+    "txn_count_5m",
+    "txn_count_1h",
+    "amount_sum_1h",
+    "distinct_merchants_1h",
+    "secs_since_last",
+    "amount_to_avg",
+    "is_new_device",
+    "is_new_merchant",
+    "prior_txn_count"
+  ],
+  "thresholds": {
+    "review": 0.6262,
+    "block": 0.9715
+  },
+  "input_name": "features",
+  "trained_on_days": 21,
+  "seed": 42
+}
