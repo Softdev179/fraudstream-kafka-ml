@@ -56,8 +56,8 @@ class FeatureParityTest {
         assertEquals(0, first[7]);   // txn_count_5m
         assertEquals(-1, first[11]); // secs_since_last
         fx.extract(txn("b", t0 + 60_000, "M2"));
-        double[] third = fx.extract(txn("c", t0 + 62 * 60_000, "M3"));
-        assertEquals(1, third[8]);   // only the event at +1 min is within the hour
+        double[] third = fx.extract(txn("c", t0 + 61 * 60_000, "M3"));
+        assertEquals(1, third[8]);   // t0 is 61 min old (evicted); t0+1min is exactly 60 min old (inclusive)
         assertEquals(2, third[15]);  // prior_txn_count counts all history
     }
 

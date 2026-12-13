@@ -77,7 +77,7 @@ class ScoringIntegrationTest {
         kafka.send("transactions", "BAD", "this is not json");
         kafka.flush();
         try (Consumer<String, String> c = consumer("dlt-check")) {
-            broker.consumeFromAnEmbeddedTopic(c, "transactions.DLT");
+            c.subscribe(List.of("transactions.DLT"));
             ConsumerRecord<String, String> r = KafkaTestUtils.getSingleRecord(c, "transactions.DLT", Duration.ofSeconds(30));
             assertThat(r.value()).isEqualTo("this is not json");
         }
@@ -113,7 +113,7 @@ class ScoringIntegrationTest {
     private List<JsonNode> drain(String topic, String key, int expected) throws Exception {
         List<JsonNode> out = new ArrayList<>();
         try (Consumer<String, String> c = consumer("drain-" + topic + "-" + System.nanoTime())) {
-            broker.consumeFromAnEmbeddedTopic(c, topic);
+            c.subscribe(List.of(topic));
             long deadline = System.currentTimeMillis() + 30_000;
             while (out.size() < expected && System.currentTimeMillis() < deadline) {
                 for (ConsumerRecord<String, String> r : c.poll(Duration.ofMillis(500))) {
