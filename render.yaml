@@ -6,9 +6,8 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    rootDir: scoring-service
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
+    dockerfilePath: ./scoring-service/Dockerfile   # paths are relative to the repo root
+    dockerContext: ./scoring-service
     healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
