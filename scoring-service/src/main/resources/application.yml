@@ -40,6 +40,11 @@ management:
     web:
       exposure:
         include: health,info,metrics,prometheus
+      # Actuator endpoints ignore WebMvcConfigurer CORS mappings and need their own settings.
+      # The browser demo polls /actuator/health to know when a sleeping instance is awake.
+      cors:
+        allowed-origin-patterns: ${CORS_ORIGINS:*}
+        allowed-methods: GET
   endpoint:
     health:
       probes:
