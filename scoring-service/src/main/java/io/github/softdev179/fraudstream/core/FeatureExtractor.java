@@ -41,9 +41,31 @@ public final class FeatureExtractor {
     }
 
     private final ConcurrentHashMap<String, CardState> state = new ConcurrentHashMap<>();
+    private final int maxCards;
+
+    /** Unbounded: one state per card, as in training. */
+    public FeatureExtractor() {
+        this(0);
+    }
+
+    /**
+     * @param maxCards cap on tracked cards (0 = unbounded). When a new card arrives at the cap an
+     *                 arbitrary card's history is dropped. That keeps a public demo instance from
+     *                 running out of memory; a production service would keep this state in a store
+     *                 with TTLs (Redis, or a Kafka Streams state store) instead.
+     */
+    public FeatureExtractor(int maxCards) {
+        this.maxCards = maxCards;
+    }
 
     /** Computes the feature vector for {@code t}, then records {@code t} in the card's history. */
     public double[] extract(Transaction t) {
+        if (maxCards > 0 && state.size() >= maxCards && !state.containsKey(t.cardId())) {
+            var it = state.keySet().iterator();
+            if (it.hasNext()) {
+                state.remove(it.next());
+            }
+        }
         double[][] out = new double[1][];
         state.compute(t.cardId(), (card, s) -> {
             CardState st = (s == null) ? new CardState() : s;

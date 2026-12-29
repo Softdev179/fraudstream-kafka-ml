@@ -33,6 +33,12 @@ public class ScoringController {
         return scoring.score(t);
     }
 
+    /** Same scoring, plus the named feature values: what the demo UI shows step by step. */
+    @PostMapping("/score/explain")
+    public ScoringService.Explained explain(@RequestBody Transaction t) {
+        return scoring.explain(t);
+    }
+
     @GetMapping("/model")
     public ModelMetadata model() {
         return scoring.modelInfo();

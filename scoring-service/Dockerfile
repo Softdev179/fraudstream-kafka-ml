@@ -13,4 +13,7 @@ RUN useradd --system --create-home app
 COPY --from=build /src/target/fraud-scoring-service-*.jar app.jar
 USER app
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+# Sized for a 512 MB free instance. ONNX Runtime allocates native (off-heap) memory, so the
+# heap is kept small and fixed rather than a percentage of the container.
+ENV JAVA_OPTS="-Xms128m -Xmx224m -XX:MaxMetaspaceSize=128m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

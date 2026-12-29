@@ -12,18 +12,21 @@ import io.micrometer.core.instrument.Timer;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /** Transaction in, decision out: features -> model -> thresholds -> reason codes. */
 @Service
 public class ScoringService {
 
-    private final FeatureExtractor features = new FeatureExtractor();
+    private final FeatureExtractor features;
     private final FraudModel model;
     private final Timer latency;
     private final Map<Decision, Counter> decisions = new EnumMap<>(Decision.class);
 
-    public ScoringService(FraudModel model, MeterRegistry registry) {
+    public ScoringService(FraudModel model, MeterRegistry registry,
+                          @Value("${fraud.max-tracked-cards:0}") int maxTrackedCards) {
+        this.features = new FeatureExtractor(maxTrackedCards);
         this.model = model;
         this.latency = Timer.builder("fraud.scoring.latency")
                 .description("Feature extraction + model inference time")
@@ -35,7 +38,15 @@ public class ScoringService {
         registry.gauge("fraud.tracked.cards", features, FeatureExtractor::trackedCards);
     }
 
+    /** A score plus the feature values the model saw, for the demo UI and for debugging. */
+    public record Explained(ScoreResult result, Map<String, Double> features) {
+    }
+
     public ScoreResult score(Transaction t) {
+        return explain(t).result();
+    }
+
+    public Explained explain(Transaction t) {
         t.validate();
         long start = System.nanoTime();
         double[] f = features.extract(t);
@@ -46,8 +57,13 @@ public class ScoringService {
         long nanos = System.nanoTime() - start;
         latency.record(nanos, java.util.concurrent.TimeUnit.NANOSECONDS);
         decisions.get(decision).increment();
-        return new ScoreResult(t.txnId(), t.cardId(), t.amount(), round(p), decision, reasons,
+        var result = new ScoreResult(t.txnId(), t.cardId(), t.amount(), round(p), decision, reasons,
                 meta.modelVersion(), System.currentTimeMillis(), nanos / 1_000_000.0);
+        Map<String, Double> named = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < f.length; i++) {
+            named.put(FeatureExtractor.FEATURE_NAMES.get(i), f[i]);
+        }
+        return new Explained(result, named);
     }
 
     public ModelMetadata modelInfo() {

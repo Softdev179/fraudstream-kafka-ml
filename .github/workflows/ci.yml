@@ -50,3 +50,22 @@ jobs:
         with:
           name: surefire-reports
           path: scoring-service/target/surefire-reports
+
+  docker:
+    name: Docker image (REST-only, like Render)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fraud-scoring scoring-service
+      - name: Run with the render profile, no Kafka, 512 MB limit
+        run: |
+          docker run -d --name app --memory=512m -p 10000:10000 -e PORT=10000 \
+            -e SPRING_PROFILES_ACTIVE=render fraud-scoring
+          for i in $(seq 1 60); do curl -sf localhost:10000/actuator/health && break; sleep 2; done
+          curl -sf localhost:10000/api/model
+          curl -sf localhost:10000/api/score/explain -H 'Content-Type: application/json' \
+            -d '{"txn_id":"t1","card_id":"c1","ts":1767225600000,"amount":42000,"merchant_id":"m9","mcc":"6011","country":"NG","home_country":"IN","device_id":"new-device","channel":"ECOM"}' | tee out.json
+          grep -q '"decision"' out.json
+          docker stats --no-stream app
+      - if: failure()
+        run: docker logs app

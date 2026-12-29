@@ -3,6 +3,7 @@ package io.github.softdev179.fraudstream.kafka;
 import io.github.softdev179.fraudstream.config.FraudProperties;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
@@ -13,6 +14,7 @@ import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.FixedBackOff;
 
 @Configuration
+@ConditionalOnProperty(name = "fraud.kafka.enabled", havingValue = "true", matchIfMissing = true)
 public class KafkaConfig {
 
     /** Topics are created at startup if missing (KafkaAdmin does this for NewTopic beans). */

@@ -1,0 +1,17 @@
+# Render Blueprint: New > Blueprint > pick this repo. Free plan only, no paid add-ons.
+# Render's free plan has no Kafka, so the "render" Spring profile serves the same model over REST.
+services:
+  - type: web
+    name: fraudstream-scoring
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: scoring-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: CORS_ORIGINS
+        value: "*"

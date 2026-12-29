@@ -1,0 +1,24 @@
+# Public free-tier deployment (SPRING_PROFILES_ACTIVE=render on Render).
+# Render's free plan has no Kafka, so this profile runs the same scoring code over REST only:
+# POST /api/score and /api/score/explain. The Kafka consumer, producer and topics are not
+# created at all. The Kafka path is covered by the embedded-Kafka test in CI and by
+# docker compose locally.
+spring:
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+
+fraud:
+  kafka:
+    enabled: false
+  max-tracked-cards: 20000        # bounded per-card state on a 512 MB instance
+
+server:
+  tomcat:
+    threads:
+      max: 32
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
