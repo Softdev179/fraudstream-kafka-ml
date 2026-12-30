@@ -77,6 +77,13 @@ class RestOnlyProfileTest {
     }
 
     @Test
+    void rootDescribesTheServiceInsteadOf404() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.service").value("FraudStream scoring API"))
+                .andExpect(jsonPath("$.try_it").exists());
+    }
+
+    @Test
     void browserPreflightIsAllowed() throws Exception {
         mvc.perform(options("/api/score/explain").header("Origin", "https://ai-portfolio.onrender.com")
                         .header("Access-Control-Request-Method", "POST")
