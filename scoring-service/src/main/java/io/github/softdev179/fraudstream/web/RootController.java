@@ -12,7 +12,7 @@ public class RootController {
 
     private final String demoUrl;
 
-    public RootController(@Value("${DEMO_URL:https://ai-portfolio.onrender.com}") String demoUrl) {
+    public RootController(@Value("${DEMO_URL:https://ai-portfolio-spx6.onrender.com}") String demoUrl) {
         this.demoUrl = demoUrl;
     }
 
